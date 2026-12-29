@@ -25,8 +25,8 @@ return <div className="box"><h2>다시 만나고 싶은 사람</h2>최대 3명 �
 <button className="cta" disabled={!p.length} onClick={()=>act('vote',{picks:p})}>{p.length}명 선택 제출</button><button className="cta outline" onClick={()=>{set([]);act('vote',{picks:[]})}}>아무도 선택하지 않기</button><p>{e.vote?'제출 완료 · '+e.vote.length+'명 선택 · 마감 전 수정 가능':'미제출'}</p></div>}
 function App(){
 const [db,set]=S<any>({events:[]}),[page,P]=S('홈'),[id,I]=S(0),[msg,M]=S(''),[search,Q]=S(''),[q,J]=S(0),[online,O]=S(true),seq=useRef(0),timer=useRef(0)
-const [intro,V]=S(()=>!localStorage.getItem('intro-seen'))
-function skip(){localStorage.setItem('intro-seen','1');V(false)}
+const [intro,V]=S(()=>!localStorage.getItem('intro-seen-v2'))
+function skip(){localStorage.setItem('intro-seen-v2','1');V(false)}
 function toast(t){M(t);clearTimeout(timer.current);timer.current=setTimeout(()=>M(''),3600)}
 async function refresh(){let n=++seq.current;try{const res=await fetch('/api/state');const d=await res.json();if(n===seq.current){set({...d,offset:d.now-Date.now()});O(true)}}catch{O(false)}}
 useEffect(()=>{refresh();const s=new EventSource('/api/live');s.onmessage=refresh;s.onerror=()=>O(false);let h=setInterval(refresh,5000);return()=>{clearInterval(h);s.close()}},[])

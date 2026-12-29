@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.sqlite*
+accounts.txt
+.env
+*.log
+.env.*
+.vercel/
+.firebase/
+*.sqlite-*
+*serviceAccount*.json
+*.pem
+preview.png

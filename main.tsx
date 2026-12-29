@@ -25,6 +25,8 @@ return <div className="box"><h2>다시 만나고 싶은 사람</h2>최대 3명 �
 <button className="cta" disabled={!p.length} onClick={()=>act('vote',{picks:p})}>{p.length}명 선택 제출</button><button className="cta outline" onClick={()=>{set([]);act('vote',{picks:[]})}}>아무도 선택하지 않기</button><p>{e.vote?'제출 완료 · '+e.vote.length+'명 선택 · 마감 전 수정 가능':'미제출'}</p></div>}
 function App(){
 const [db,set]=S<any>({events:[]}),[page,P]=S('홈'),[id,I]=S(0),[msg,M]=S(''),[search,Q]=S(''),[q,J]=S(0),[online,O]=S(true),seq=useRef(0),timer=useRef(0)
+const [intro,V]=S(()=>!localStorage.getItem('intro-seen'))
+function skip(){localStorage.setItem('intro-seen','1');V(false)}
 function toast(t){M(t);clearTimeout(timer.current);timer.current=setTimeout(()=>M(''),3600)}
 async function refresh(){let n=++seq.current;try{const res=await fetch('/api/state');const d=await res.json();if(n===seq.current){set({...d,offset:d.now-Date.now()});O(true)}}catch{O(false)}}
 useEffect(()=>{refresh();const s=new EventSource('/api/live');s.onmessage=refresh;s.onerror=()=>O(false);let h=setInterval(refresh,5000);return()=>{clearInterval(h);s.close()}},[])
@@ -75,7 +77,8 @@ let show=events.filter(x=>page!=='내 신청'||x.mine).sort((a,b)=>a.start-b.sta
 if(page==='홈'&&!admin&&!host){const first=show.find(x=>x.mine?.status==='확정'&&['대화','전환 대기','정지','투표'].includes(x.stage))||show.find(x=>x.stage==='모집'&&x.free.some(n=>n>0))||show[0]
 return <><div className="cols"><div className="hero"><div className="cap">CINEMA LOUNGE　/　BUSAN</div><h1>좋아하는 영화로<br/>시작하는 만남</h1>서로의 영화 취향을 나누는<br/>오프라인 로테이션 소개팅{link('모든 일정 보기','일정',0,'cta outline')}</div>{ticket(first)}</div><div className="paper"><h3>첫 장면을 여는 질문</h3>“영화 속 장소 한 곳에 갈 수 있다면 어디인가요?”</div><details><summary>참가 방법과 공개 범위</summary>장르 3개와 영화 5편을 고른 뒤 회차를 신청하세요. 카페에서 짧은 대화를 나누고 서로 선택한 경우에만 결과가 표시됩니다. 메모는 본인만 볼 수 있으며 발표 24시간 뒤 삭제됩니다. 가상 연락 카드는 양쪽 동의 후 7일 이내에만 열립니다.</details></>}
 return <><h2>{admin?'관리자 · 회차 관리':host?'진행자 · 담당 회차':page}</h2><div className="cols">{show.map(ticket)}</div>{!show.length&&link('일정 찾기','일정')}</>}
-return <article className="frame"><div className="logo bar"><button className="brand" onClick={()=>go('홈',0)}><i className="mark"/>다음장면</button><div className="row">{u?<><b>{u.name}</b><button className="text" onClick={()=>act('logout',{},'홈')}>로그아웃</button></>:link('로그인','로그인',id,'text')}</div></div>
+return <><article className="frame"><div className="logo bar"><button className="brand" onClick={()=>go('홈',0)}><i className="mark"/>다음장면</button><div className="row">{u?<><b>{u.name}</b><button className="text" onClick={()=>act('logout',{},'홈')}>로그아웃</button></>:link('로그인','로그인',id,'text')}</div></div>
 {(msg||!online)&&<div className="toast" role="status">{!online?'연결 확인 중 · 잠시 기다려 주세요':msg}</div>}
-<div className="layout"><nav>{tabs.map(t=><button key={t} className={page===t?'on':''} onClick={()=>go(t)}>{t}</button>)}</nav><div className="content">{main()}<div className="foot">다음장면　·　수업용 실습 / 가상 행사 · 모의 결제</div></div></div></article>}
+<div className="layout"><nav>{tabs.map(t=><button key={t} className={page===t?'on':''} onClick={()=>go(t)}>{t}</button>)}</nav><div className="content">{main()}<div className="foot">다음장면　·　수업용 실습 / 가상 행사 · 모의 결제<br/><button className="text" onClick={()=>V(true)}>사용법 영상 보기</button></div></div></div></article>
+{intro&&<div className="intro" role="dialog" aria-modal="true" aria-label="사용법 영상" onKeyDown={v=>v.key==='Escape'&&skip()}><video src="/demo.mp4" autoPlay muted playsInline controls onEnded={skip}/><button autoFocus onClick={skip}>건너뛰기 →</button></div>}</>}
 createRoot(document.getElementById('root')!).render(<App/>)
